@@ -1,11 +1,16 @@
 import "./style.css";
-import Chart from 'chart.js/auto';
+import Chart from "chart.js/auto";
+
+let tchart = false;
+let flchart = false;
+
 
 const city = document.getElementById("city");
 const submit = document.getElementById("search");
 const display = document.getElementById("display");
 const ctx = document.getElementById("myChart");
-const ctxfeelslike = document.getElementById("flChart")
+const ctxfeelslike = document.getElementById("flChart");
+const charts = document.getElementById("charts");
 
 submit.addEventListener("click", function () {
   getCityWeather(city.value);
@@ -27,6 +32,12 @@ async function getCityWeather(city) {
     console.log(data);
     console.log(data.currentConditions.datetime);
     display.innerHTML = "";
+    if(tchart){
+        tchart.destroy();
+    }
+    if(flchart){
+        flchart.destroy();
+    }
     display.innerHTML += `
     <div>Weather at ${data.resolvedAddress}</div>
     <div>Recorded at ${data.currentConditions.datetime}, ${data.timezone} time zone</div>
@@ -43,17 +54,17 @@ async function getCityWeather(city) {
     const next15feelslikemin = [];
     const next15feelslikemax = [];
 
-    for(let i = 0; i < data.days.length; i++){
-        dates[i] = data.days[i].datetime;
-        next15temp[i] = data.days[i].temp;
-        next15tempmin[i] = data.days[i].tempmin;
-        next15tempmax[i] = data.days[i].tempmax;
-        next15feelslike[i] = data.days[i].feelslike;
-        next15feelslikemax[i] = data.days[i].feelslikemax;
-        next15feelslikemin[i] = data.days[i].feelslikemin;
+    for (let i = 0; i < data.days.length; i++) {
+      dates[i] = data.days[i].datetime;
+      next15temp[i] = data.days[i].temp;
+      next15tempmin[i] = data.days[i].tempmin;
+      next15tempmax[i] = data.days[i].tempmax;
+      next15feelslike[i] = data.days[i].feelslike;
+      next15feelslikemax[i] = data.days[i].feelslikemax;
+      next15feelslikemin[i] = data.days[i].feelslikemin;
     }
 
-    new Chart(ctx, {
+    tchart = new Chart(ctx, {
       type: "line", // Change this to 'line', 'pie', or 'doughnut'
       data: {
         labels: dates,
@@ -83,12 +94,12 @@ async function getCityWeather(city) {
       },
       options: {
         scales: {
-          y: { beginAtZero: false},
+          y: { beginAtZero: false },
         },
       },
     });
 
-    new Chart(ctxfeelslike, {
+    flchart = new Chart(ctxfeelslike, {
       type: "line", // Change this to 'line', 'pie', or 'doughnut'
       data: {
         labels: dates,
@@ -122,7 +133,6 @@ async function getCityWeather(city) {
         },
       },
     });
-
   } catch (error) {
     console.log(error);
     alert(error + " city not found");
